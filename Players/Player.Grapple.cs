@@ -2,7 +2,7 @@ public partial class Player
 {
     public bool Fire(int i, World w, Vector3 eye, Vector3 aim)
     {
-        if (w.Raycast(eye, aim, 90) is not float t) return false;
+        if (w.Raycast(eye, aim, 250) is not float t) return false;
         var h = Hooks[i];
         h.Active = true; h.Anchor = eye + aim * t; h.Travel = 0;
         return true;
@@ -42,7 +42,7 @@ public partial class Player
             }
             h.Length = MathF.Min(h.Length, dist);
             bool reel = Down(Keys.LeftShift) && Gas > 0;
-            Vel += d * (reel ? 45 : 16) * dt;
+            Vel += d * (reel ? 45 : 0) * dt;
             if (reel) { Gas -= 8 * dt; reeling = true; }
         }
 

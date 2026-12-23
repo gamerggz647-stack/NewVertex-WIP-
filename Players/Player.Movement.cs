@@ -44,7 +44,7 @@ public partial class Player
                 }
             }
         }
-        if (jumping && !(HoldToJumpHigher ? Down(Keys.Space) : Pressed(Keys.Space)) && Vel.Y > 0) { Vel.Y *= .5f; jumping = false; }
+        if (HoldToJumpHigher && !Pressed(Keys.Down) && jumping && Vel.Y > 0) { Vel.Y *= .5f; jumping = false; }
     }
 
     void UpdateMovement(Vector3 wish, bool hooked, float dt)

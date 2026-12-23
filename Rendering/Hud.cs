@@ -29,7 +29,7 @@ public class Hud
                 sprites.Draw(pixel, start, null, Color.White * blur, a, Vector2.Zero, new Vector2(60 + rng.Next(120), 2), SpriteEffects.None, 0);
             }
 
-        bool inRange = world.Raycast(cam.Position, cam.Look, 90) != null;
+        bool inRange = world.Raycast(cam.Position, cam.Look, 250) != null;
         Rect(w / 2 - 2, h / 2 - 2, 4, 4, inRange ? Color.Lime : Color.White);
         for (int i = 0; i < 2; i++)
             if (player.Hooks[i].Attached) Rect(w / 2 + (i == 0 ? -18 : 12), h / 2 - 3, 6, 6, Color.Orange);

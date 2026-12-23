@@ -23,3 +23,4 @@ D:\games\MovementProto\obj\Debug\net8.0\refint\MovementProto.dll
 D:\games\MovementProto\obj\Debug\net8.0\MovementProto.pdb
 D:\games\MovementProto\obj\Debug\net8.0\MovementProto.genruntimeconfig.cache
 D:\games\MovementProto\obj\Debug\net8.0\ref\MovementProto.dll
+D:\games\MovementProto\obj\Debug\net8.0\MovementProto.sourcelink.json
