@@ -74,7 +74,7 @@ public class Game1 : Game
         else if (before == ButtonState.Released)
         {
             // left/right hooks aim slightly apart, falling back to the crosshair
-            var side = Vector3.Transform(cam.Look, Matrix.CreateRotationY(i == 0 ? .07f : -.07f));
+            var side = Vector3.Transform(cam.Look, Matrix.CreateRotationY(i == 0 ? .04f : -.04f));
             if (player.Fire(i, world, cam.Position, side) || player.Fire(i, world, cam.Position, cam.Look))
                 audio.Play(Sfx.Hook);
         }

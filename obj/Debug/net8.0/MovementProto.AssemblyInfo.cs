@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MovementProto")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a499187237eec8b2547376625e225864deb5e375")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+075b7050c23eaf5ec64e4a65ab35df8b1c4e1044")]
 [assembly: System.Reflection.AssemblyProductAttribute("MovementProto")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MovementProto")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
