@@ -18,7 +18,7 @@ public class Renderer
     readonly VertexBuffer worldVerts, bodyVerts;
     readonly IndexBuffer worldIndices, bodyIndices;
     readonly Range[] ranges;               // chunks, then walls, then the floor (drawn last)
-    readonly Vert[] cables = new Vert[36];
+    readonly Vert[] cables = new Vert[18];
     readonly Texture2D detail;
     readonly SpriteBatch blit;
     readonly BoundingFrustum frustum = new(Matrix.Identity);
@@ -118,13 +118,12 @@ public class Renderer
         return (v, i);
     }
 
-    public void Draw(Player player, CameraRig cam)
+    public void Draw(Player player, CameraRig cam, IReadOnlyCollection<RemotePlayer> others)
     {
         DrawCalls = Triangles = ChunksDrawn = 0;
         EnsureTargets();
-        bodyWorld = Matrix.CreateScale(1, player.Height, 1) * Matrix.CreateRotationX(player.Sliding ? .9f : 0)
-                  * Matrix.CreateRotationY(cam.FaceYaw) * Matrix.CreateTranslation(player.RenderPos);
-        if (settings.Shadows > 0) DrawShadowMap(player, cam);
+        bodyWorld = BodyWorld(player.RenderPos, cam.FaceYaw, player.Height, player.Sliding);
+        if (settings.Shadows > 0) DrawShadowMap(player, cam, others);
         else shadowDirty = true;
 
         device.SetRenderTarget(target);        // null = straight to the window
@@ -161,7 +160,29 @@ public class Renderer
             world.SetValue(bodyWorld);
             DrawBody(scene);
         }
-        DrawCables(player, cam, fov, h);
+        foreach (var o in others)
+        {
+            world.SetValue(BodyWorld(o.Pos, o.Yaw, o.State.Height, o.State.Sliding));
+            DrawBody(scene);
+        }
+
+        var right = cam.Right;
+        var from = cam.Mode == 0
+            ? cam.Position + cam.Look * .6f - Vector3.Up * .3f
+            : player.RenderPos + Vector3.Up * player.Height / 2;
+        for (int i = 0; i < 2; i++)
+        {
+            var hook = player.Hooks[i];
+            if (hook.Active)
+                DrawCable(from + right * (i == 0 ? -.35f : .35f), hook.Anchor, hook.Travel, cam, fov, h);
+        }
+        foreach (var o in others)
+        {
+            var mid = o.Pos + Vector3.Up * o.State.Height / 2;
+            var side = Vector3.Transform(Vector3.Right * .35f, Matrix.CreateRotationY(o.Yaw));
+            if (o.State.Left.Active) DrawCable(mid - side, o.State.Left.Anchor, o.State.Left.Travel, cam, fov, h);
+            if (o.State.Right.Active) DrawCable(mid + side, o.State.Right.Anchor, o.State.Right.Travel, cam, fov, h);
+        }
         device.Textures[1] = null;             // free the shadow map before it is drawn into again
 
         if (target != null)                    // copy the finished scene to the window
@@ -174,6 +195,9 @@ public class Renderer
     }
 
     static float On(bool b) => b ? 1 : 0;
+    static Matrix BodyWorld(Vector3 pos, float yaw, float height, bool sliding) =>
+        Matrix.CreateScale(1, height, 1) * Matrix.CreateRotationX(sliding ? .9f : 0)
+        * Matrix.CreateRotationY(yaw) * Matrix.CreateTranslation(pos);
     float ShadowRadius => settings.Shadows == 2 ? 128 : 96;
 
     void EnsureTargets()
@@ -198,13 +222,13 @@ public class Renderer
         }
     }
 
-    void DrawShadowMap(Player player, CameraRig cam)
+    void DrawShadowMap(Player player, CameraRig cam, IReadOnlyCollection<RemotePlayer> others)
     {
         // Follow the player in big steps of whole texels: no shimmering, and the map is reused.
         float radius = ShadowRadius, step = radius * 2 / shadowMap.Width * 64;
         var c = Vector3.Transform(new Vector3(player.RenderPos.X, 30, player.RenderPos.Z), lightView);
         var center = new Vector2(MathF.Floor(c.X / step) * step, MathF.Floor(c.Y / step) * step);
-        bool body = cam.Mode != 0;
+        bool mine = cam.Mode != 0, body = mine || others.Count > 0;   // anything that moves
         if (!shadowDirty && !body && !shadowHasBody && center == shadowCenter) return;
         shadowCenter = center; shadowHasBody = body; shadowDirty = false;
 
@@ -219,9 +243,14 @@ public class Renderer
         depthWorld.SetValue(Matrix.Identity);
         frustum.Matrix = lightViewProj;
         DrawWorld(depth, ranges.Length - 1);   // the floor casts no shadow
-        if (body)
+        if (mine)
         {
             depthWorld.SetValue(bodyWorld);
+            DrawBody(depth);
+        }
+        foreach (var o in others)
+        {
+            depthWorld.SetValue(BodyWorld(o.Pos, o.Yaw, o.State.Height, o.State.Sliding));
             DrawBody(depth);
         }
     }
@@ -261,27 +290,18 @@ public class Renderer
         Issue(0, bodyIndices.IndexCount / 3);
     }
 
-    // Cables and anchor markers: camera-facing strips with a constant width on screen.
-    void DrawCables(Player player, CameraRig cam, float fov, int height)
+    // A cable and its anchor marker: camera-facing strips with a constant width on screen.
+    void DrawCable(Vector3 from, Vector3 anchor, float travel, CameraRig cam, float fov, int height)
     {
         int n = 0;
         float pixel = 2 * MathF.Tan(fov / 2) / height;   // size of one pixel at distance 1
         var right = cam.Right;
-        for (int i = 0; i < 2; i++)
-        {
-            var hook = player.Hooks[i];
-            if (!hook.Active) continue;
-            var side = right * (i == 0 ? -.35f : .35f);
-            var from = cam.Mode == 0
-                ? cam.Position + cam.Look * .6f + side - Vector3.Up * .3f
-                : player.RenderPos + Vector3.Up * player.Height / 2 + side;
-            var to = Vector3.Lerp(from, hook.Anchor, MathF.Min(hook.Travel, 1));
-            float thick = pixel * MathF.Max(1, height / 720f);
-            Ribbon(ref n, from, to, Color.Black, cam.Position, thick);
-            var mark = to + Vector3.Normalize(cam.Position - to) * .3f;   // in front of the wall, not inside it
-            Ribbon(ref n, mark - Vector3.Up * .4f, mark + Vector3.Up * .4f, Color.Orange, cam.Position, thick);
-            Ribbon(ref n, mark - right * .4f, mark + right * .4f, Color.Orange, cam.Position, thick);
-        }
+        var to = Vector3.Lerp(from, anchor, MathF.Min(travel, 1));
+        float thick = pixel * MathF.Max(1, height / 720f);
+        Ribbon(ref n, from, to, Color.Black, cam.Position, thick);
+        var mark = to + Vector3.Normalize(cam.Position - to) * .3f;   // in front of the wall, not inside it
+        Ribbon(ref n, mark - Vector3.Up * .4f, mark + Vector3.Up * .4f, Color.Orange, cam.Position, thick);
+        Ribbon(ref n, mark - right * .4f, mark + right * .4f, Color.Orange, cam.Position, thick);
         if (n == 0) return;
         world.SetValue(Matrix.Identity);
         switches.SetValue(Vector4.Zero);       // flat color, fog only
