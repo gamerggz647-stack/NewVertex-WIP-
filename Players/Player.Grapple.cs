@@ -53,7 +53,7 @@ public partial class Player
         if (h.Travel < 1) return;
         Sound(Sfx.Attach);
         h.Length = dist; Impact = -10;
-        airJumpsRemaining = Math.Min(airJumpsRemaining + 1, AirJumpCapacity);
+
         if (Grounded) Vel.Y = MathF.Max(Vel.Y, 6);
     }
 

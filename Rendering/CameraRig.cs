@@ -42,11 +42,11 @@ public class CameraRig
 
         var jitter = right * MathF.Sin(time * 71) * shake + Vector3.Up * MathF.Cos(time * 89) * shake;
         if (Mode == 0)
-            Position = p.Pos + Vector3.Up * (eye + dip + MathF.Sin(bob * 2) * .07f * bobAmount)
+            Position = p.RenderPos + Vector3.Up * (eye + dip + MathF.Sin(bob * 2) * .07f * bobAmount)
                      + right * MathF.Cos(bob) * .06f * bobAmount + jitter;
         else
         {
-            var head = p.Pos + Vector3.Up * (eye + .1f);
+            var head = p.RenderPos + Vector3.Up * (eye + .1f);
             pivot = Vector3.Distance(pivot, head) > 5 ? head
                   : Vector3.Lerp(pivot, head, 1 - MathF.Exp(-(Mode == 2 ? 12 : 30) * dt));
             var offset = -look * (Mode == 1 ? 3.5f : 7)

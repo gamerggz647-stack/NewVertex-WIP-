@@ -69,12 +69,7 @@ public partial class Player
         {
             wallTime += dt;
             Vel.Y = MathF.Max(Vel.Y - 6 * dt, -2);
-            // one air jump back per wall, not one every time you re-tap W
-            if (!wallRunRefunded)
-            {
-                airJumpsRemaining = Math.Min(airJumpsRemaining + 1, AirJumpCapacity);
-                wallRunRefunded = true;
-            }
+            // i removed wall jump refund here
         }
         else Vel.Y -= Gravity * (thrusting ? ThrustGravity : 1) * dt;
     }

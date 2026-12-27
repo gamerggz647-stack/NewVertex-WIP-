@@ -12,7 +12,7 @@ public partial class Player
 
     // jumps and wall run
     const float JumpPower = 20, AirJumpPower = 15;
-    const float CoyoteTime = .12f, JumpBuffer = .12f, WallRunTime = 1.6f;
+    const float CoyoteTime = .12f, JumpBuffer = .12f, WallRunTime = 6f;
     public const int AirJumpCapacity = 3;
 
     // gas

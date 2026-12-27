@@ -11,6 +11,8 @@ public partial class Player
     static readonly Vector3[] Normals = { Vector3.Right, Vector3.Left, Vector3.Backward, Vector3.Forward };
 
     public Vector3 Pos = Spawn, Vel, WallNormal;
+    public Vector3 RenderPos;       // Pos blended between physics steps, for drawing
+    public bool Teleported;
     public float Height = 1.8f, Gas = GasMax, Impact;
     public bool Grounded, Sliding, Crouched, WallRunning;
     public int AirJumpsRemaining => airJumpsRemaining;
@@ -77,6 +79,7 @@ public partial class Player
 
     void Respawn()
     {
+        Teleported = true;
         Pos = Spawn; Vel = Vector3.Zero; Gas = GasMax; Height = 1.8f;
         airJumpsRemaining = AirJumpCapacity;
         Hooks[0].Active = Hooks[1].Active = false;
