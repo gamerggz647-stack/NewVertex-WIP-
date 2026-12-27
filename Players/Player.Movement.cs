@@ -45,7 +45,7 @@ public partial class Player
     // Ground / slide / air movement
     void UpdateMovement(Vector3 wish, bool hooked, bool gassing, float dt)
     {
-        if (Sliding) { Friction(.6f, dt); Accelerate(wish, 6, 1.5f, dt); }
+        if (Sliding) { Friction(.2f, dt); Accelerate(wish, 6, 1.5f, dt); }
         else if (Grounded && !hooked)
         {
             // no friction right after landing, so a slightly late jump keeps its momentum
