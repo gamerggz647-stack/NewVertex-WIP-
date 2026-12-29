@@ -12,6 +12,7 @@ public class Game1 : Game
     readonly Player player = new();
     readonly CameraRig cam = new();
     readonly Input input = new();
+    readonly LanSession lan = new();
     AudioSystem audio;
     Renderer renderer;
     Hud hud;
@@ -55,6 +56,11 @@ public class Game1 : Game
         previous = player.RenderPos = player.Pos;
         cam.Update(player, world, .01f);
         Sprite = new SpriteBatch(GraphicsDevice);
+        // optional shortcuts: --host, --join, --join 192.168.1.10
+        var args = Environment.GetCommandLineArgs();
+        int join = Array.IndexOf(args, "--join");
+        if (args.Contains("--host")) lan.Host();
+        else if (join >= 0) lan.Join(join + 1 < args.Length ? args[join + 1] : null);
 
     }
 
@@ -87,6 +93,9 @@ public class Game1 : Game
                 cam.Mode = cam.Mode == 0 ? 1 : 0;
             }
 
+            if (input.Tapped(Keys.H)) lan.Host();
+            if (input.Tapped(Keys.J)) lan.Join();
+
             if (wasLive)
             {
                 HookInput(0, input.Mouse.LeftButton, input.OldMouse.LeftButton);
@@ -106,6 +115,9 @@ public class Game1 : Game
             player.RenderPos = Vector3.Lerp(previous, player.Pos, (float)(lag / Step));
             cam.Update(player, world, (float)Math.Min(dt, 1.0 / 30));
         }
+        // outside "live", so the connection stays up in the menu and in an unfocused window
+        lan.Update(MyState(), (float)Math.Min(dt, .25));
+
         audio.SetWind(live ? player.Vel.Length() : 0);
 
         statusTime -= dt;
@@ -113,13 +125,22 @@ public class Game1 : Game
         {
             statusTime = .1;
             status = $"{player.Vel.Length():0} M/S  {Views[cam.Mode]}"
-                + (player.Sliding ? "  SLIDE" : player.WallRunning ? "  WALL RUN" : "");
+                + (player.Sliding ? "  SLIDE" : player.WallRunning ? "  WALL RUN" : "")
+                + "  " + lan.Status;
         }
 
         wasLive = live;
         base.Update(time);
     }
 
+
+    PlayerState MyState() => new()
+    {
+        Pos = player.RenderPos, Vel = player.Vel, Yaw = cam.FaceYaw, Height = player.Height, Sliding = player.Sliding,
+        Left = State(player.Hooks[0]), Right = State(player.Hooks[1]),
+    };
+
+    static HookState State(Hook h) => new() { Active = h.Active, Anchor = h.Anchor, Travel = h.Travel };
 
     void ApplyDisplay()
     {
@@ -167,8 +188,8 @@ public class Game1 : Game
             statsTime = clock;
             frames = 0;
         }
-        renderer.Draw(player, cam, Array.Empty<RemotePlayer>());
-        var text = clock < 10 ? "WASD:MOVE  SPACE:JUMP  SHIFT:ACCELERATION C:SLIDE  V:CAMERA" : status;
+        renderer.Draw(player, cam, lan.Players.Values);
+        var text = clock < 10 && !lan.Active ? "WASD:MOVE  SPACE:JUMP  SHIFT:ACCELERATION C:SLIDE  V:CAMERA" : status;
         hud.Draw(player, world, cam, clock, text, settings.Stats ? stats : null, menuOpen ? menu : null);
         base.Draw(time);
     }
