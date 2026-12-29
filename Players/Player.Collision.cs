@@ -15,7 +15,7 @@ public partial class Player
         }
         if (Grounded)
         {
-            airJumpsRemaining = AirJumpCapacity; wallTime = 0; wallRunRefunded = false;
+            airJumpsRemaining = AirJumpCapacity; wallTime = 0;
             if (!wasGrounded) { Impact = fall; landTimer = LandGrace; if (fall > 6) Sound(Sfx.Land); }
         }
         // Mantle low ledges

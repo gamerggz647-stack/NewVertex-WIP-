@@ -11,17 +11,16 @@ public partial class Player
     static readonly Vector3[] Normals = { Vector3.Right, Vector3.Left, Vector3.Backward, Vector3.Forward };
 
     public Vector3 Pos = Spawn, Vel, WallNormal;
-    public Vector3 RenderPos;       // Pos blended between physics steps, for drawing
-    public bool Teleported;
     public float Height = 1.8f, Gas = GasMax, Impact;
     public bool Grounded, Sliding, Crouched, WallRunning;
     public int AirJumpsRemaining => airJumpsRemaining;
     public readonly Hook[] Hooks = { new(), new() };
+    public Vector3 RenderPos;
+    public bool Teleported;
 
     float coyote, buffer, wallTime, slideCooldown, landTimer, ledge;
     float forwardTap, backwardTap, leftTap, rightTap;
     int airJumpsRemaining = AirJumpCapacity;
-    bool wallRunRefunded;
 
     public Vector3 Center => Pos + Vector3.Up * Height / 2;
     public Action<Sfx> Sound = _ => { };
@@ -33,7 +32,7 @@ public partial class Player
     static BoundingBox Box(Vector3 p, float h) =>
         new(new(p.X - Radius, p.Y, p.Z - Radius), new(p.X + Radius, p.Y + h, p.Z + Radius));
 
-    // Order matters: read input, change velocity, then move and collide.
+    //input chagne velocity and move
     public void Update(World w, Input inp, Vector3 look, float dt)
     {
         input = inp;
@@ -79,11 +78,9 @@ public partial class Player
 
     void Respawn()
     {
-        Teleported = true;
         Pos = Spawn; Vel = Vector3.Zero; Gas = GasMax; Height = 1.8f;
         airJumpsRemaining = AirJumpCapacity;
         Hooks[0].Active = Hooks[1].Active = false;
-        Grounded = Crouched = Sliding = WallRunning = wallRunRefunded = false;
         coyote = buffer = wallTime = slideCooldown = landTimer = Impact = 0;
     }
 

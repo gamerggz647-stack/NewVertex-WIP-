@@ -1,8 +1,10 @@
+using System;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 public class Game1 : Game
 {
     const double Step = 1.0 / 120;       // physics tick, same as before
-    static readonly string[] Views = { "FIRST PERSON", "SHOULDER", "ACTION" };
-
+    static readonly string[] Views = { "FIRST PERSON", "ACTION" };
     readonly GraphicsDeviceManager graphics;
     readonly GfxSettings settings = new();
     readonly SettingsMenu menu;
@@ -10,16 +12,17 @@ public class Game1 : Game
     readonly Player player = new();
     readonly CameraRig cam = new();
     readonly Input input = new();
-    readonly LanSession lan = new();
     AudioSystem audio;
     Renderer renderer;
     Hud hud;
-
+    readonly ScreenMessage screenMsg = new();
     bool menuOpen, wasLive;
     int skipLook, frames;
     double lag, clock, statsTime, statusTime;
     Vector3 previous;
     string status = "", stats = "";
+    SpriteFont Font;
+    SpriteBatch Sprite;
 
     public Game1()
     {
@@ -34,28 +37,36 @@ public class Game1 : Game
         Window.Title = "NewVertex";
         menu = new(settings);
     }
+    protected override void Initialize(){
+        screenMsg.Show(
+           "WASD: Move | SPACE: Jump | SHIFT: Slide | V: Camera",
+            8f
+        );
+        base.Initialize();
+      }
 
     protected override void LoadContent()
     {
         renderer = new(GraphicsDevice, world, settings);
         hud = new(GraphicsDevice);
         audio = new();
-        // optional shortcuts: --host, --join, --join 192.168.1.10
-        var args = Environment.GetCommandLineArgs();
-        int join = Array.IndexOf(args, "--join");
-        if (args.Contains("--host")) lan.Host();
-        else if (join >= 0) lan.Join(join + 1 < args.Length ? args[join + 1] : null);
         player.Sound = audio.Play;
         previous = player.RenderPos = player.Pos;
         cam.Update(player, world, .01f);
+        Font = Content.Load<SpriteFont>("DefaultFont");
+        Sprite = new SpriteBatch(GraphicsDevice);
+
     }
 
     protected override void Update(GameTime time)
+
     {
+
         input.Poll();
         double dt = time.ElapsedGameTime.TotalSeconds;
         if (input.Tapped(Keys.Escape)) { if (menuOpen) menuOpen = false; else Exit(); }
         else if (input.Tapped(Keys.Tab)) menuOpen = !menuOpen;
+        screenMsg.Update((float)(dt));
 
         if (input.Tapped(Keys.F11))
         {
@@ -71,10 +82,11 @@ public class Game1 : Game
         {
             if (!wasLive) input.Consume();           // drop presses made in the menu
             Look();
-            if (input.Tapped(Keys.V)) cam.Mode = (cam.Mode + 1) % 3;
-            if (input.Tapped(Keys.X)) cam.Shoulder *= -1;
-            if (input.Tapped(Keys.H)) lan.Host();
-            if (input.Tapped(Keys.J)) lan.Join();
+            if (input.Tapped(Keys.V))
+            {
+                cam.Mode = cam.Mode == 0 ? 1 : 0;
+            }
+
             if (wasLive)
             {
                 HookInput(0, input.Mouse.LeftButton, input.OldMouse.LeftButton);
@@ -94,9 +106,6 @@ public class Game1 : Game
             player.RenderPos = Vector3.Lerp(previous, player.Pos, (float)(lag / Step));
             cam.Update(player, world, (float)Math.Min(dt, 1.0 / 30));
         }
-        // outside "live", so the connection stays up in the menu and in an unfocused window
-        lan.Update(MyState(), (float)Math.Min(dt, .25));
-
         audio.SetWind(live ? player.Vel.Length() : 0);
 
         statusTime -= dt;
@@ -104,21 +113,13 @@ public class Game1 : Game
         {
             statusTime = .1;
             status = $"{player.Vel.Length():0} M/S  {Views[cam.Mode]}"
-                + (player.Sliding ? "  SLIDE" : player.WallRunning ? "  WALL RUN" : "")
-                + "  " + lan.Status;
+                + (player.Sliding ? "  SLIDE" : player.WallRunning ? "  WALL RUN" : "");
         }
 
         wasLive = live;
         base.Update(time);
     }
 
-    PlayerState MyState() => new()
-    {
-        Pos = player.RenderPos, Vel = player.Vel, Yaw = cam.FaceYaw, Height = player.Height, Sliding = player.Sliding,
-        Left = State(player.Hooks[0]), Right = State(player.Hooks[1]),
-    };
-
-    static HookState State(Hook h) => new() { Active = h.Active, Anchor = h.Anchor, Travel = h.Travel };
 
     void ApplyDisplay()
     {
@@ -166,8 +167,10 @@ public class Game1 : Game
             statsTime = clock;
             frames = 0;
         }
-        renderer.Draw(player, cam, lan.Players.Values);
+        screenMsg.Draw(Sprite, Font, GraphicsDevice.Viewport);
+        renderer.Draw(player, cam, Array.Empty<RemotePlayer>());
         hud.Draw(player, world, cam, clock, status, settings.Stats ? stats : null, menuOpen ? menu : null);
         base.Draw(time);
     }
+
 }

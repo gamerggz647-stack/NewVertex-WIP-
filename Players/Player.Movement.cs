@@ -28,7 +28,7 @@ public partial class Player
         {
             Vel += WallNormal * 10; Jump(JumpPower);
             airJumpsRemaining = Math.Min(airJumpsRemaining + 1, AirJumpCapacity);
-            wallTime = 0; wallRunRefunded = false;
+            wallTime = 0;
             WallNormal = Vector3.Zero;
         }
         else if (airJumpsRemaining > 0)
