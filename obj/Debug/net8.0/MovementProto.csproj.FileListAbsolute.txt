@@ -17,10 +17,10 @@ D:\games\MovementProto\obj\Debug\net8.0\MovementProto.GeneratedMSBuildEditorConf
 D:\games\MovementProto\obj\Debug\net8.0\MovementProto.AssemblyInfoInputs.cache
 D:\games\MovementProto\obj\Debug\net8.0\MovementProto.AssemblyInfo.cs
 D:\games\MovementProto\obj\Debug\net8.0\MovementProto.csproj.CoreCompileInputs.cache
+D:\games\MovementProto\obj\Debug\net8.0\MovementProto.sourcelink.json
 D:\games\MovementProto\obj\Debug\net8.0\Movement.1B24B18E.Up2Date
 D:\games\MovementProto\obj\Debug\net8.0\MovementProto.dll
 D:\games\MovementProto\obj\Debug\net8.0\refint\MovementProto.dll
 D:\games\MovementProto\obj\Debug\net8.0\MovementProto.pdb
 D:\games\MovementProto\obj\Debug\net8.0\MovementProto.genruntimeconfig.cache
 D:\games\MovementProto\obj\Debug\net8.0\ref\MovementProto.dll
-D:\games\MovementProto\obj\Debug\net8.0\MovementProto.sourcelink.json

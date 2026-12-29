@@ -26,6 +26,7 @@ public class Game1 : Game
 
     public Game1()
     {
+        Content.RootDirectory = "Content";
         graphics = new GraphicsDeviceManager(this)
         {
             PreferredBackBufferWidth = 1280,
@@ -53,7 +54,6 @@ public class Game1 : Game
         player.Sound = audio.Play;
         previous = player.RenderPos = player.Pos;
         cam.Update(player, world, .01f);
-        Font = Content.Load<SpriteFont>("DefaultFont");
         Sprite = new SpriteBatch(GraphicsDevice);
 
     }
@@ -167,9 +167,9 @@ public class Game1 : Game
             statsTime = clock;
             frames = 0;
         }
-        screenMsg.Draw(Sprite, Font, GraphicsDevice.Viewport);
         renderer.Draw(player, cam, Array.Empty<RemotePlayer>());
-        hud.Draw(player, world, cam, clock, status, settings.Stats ? stats : null, menuOpen ? menu : null);
+        var text = clock < 10 ? "WASD:MOVE  SPACE:JUMP  SHIFT:ACCELERATION C:SLIDE  V:CAMERA" : status;
+        hud.Draw(player, world, cam, clock, text, settings.Stats ? stats : null, menuOpen ? menu : null);
         base.Draw(time);
     }
 

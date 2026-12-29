@@ -5,12 +5,10 @@ global using Microsoft.Xna.Framework.Input;
 try
 {
     using var game = new Game1();
+    Console.WriteLine("starting");
     game.Run();
 }
 catch (Exception ex)
 {
-    Console.WriteLine("=== CRASH ===");
-    Console.WriteLine(ex);
-    Console.WriteLine("\nPress any key to exit...");
-    Console.ReadKey();
+    File.WriteAllText("crash.txt", ex.ToString());
 }
