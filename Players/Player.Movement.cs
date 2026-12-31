@@ -1,5 +1,6 @@
 public partial class Player
 {
+
     void UpdateSlide(World w, float speed)
     {
         if (Down(Keys.LeftControl) || Down(Keys.C)) Crouched = true;
@@ -12,6 +13,19 @@ public partial class Player
             if (speed < SlideBoostBelow) Vel += new Vector3(Vel.X, 0, Vel.Z) / speed * SlideBoost;
         }
         if (!Crouched || !Grounded || speed < 4) Sliding = false;
+    }
+    public void Redirection(float dt){
+        if (jumpAmount == 3)
+        {
+            refillTimer = 0;
+        }
+        if (refillInterval >= refillTimer){
+            jumpAmount++;
+            refillTimer -= refillInterval;
+        }
+        if (jumpAmount < 3){
+            refillTimer += dt;
+        }
     }
 
     // Ground jump, wall jump, and buffered air jumps
@@ -31,15 +45,8 @@ public partial class Player
             wallTime = 0;
             WallNormal = Vector3.Zero;
         }
-        else if (airJumpsRemaining > 0)
-        {
-            airJumpsRemaining--; Jump(AirJumpPower);
-            if (wish != Vector3.Zero)
-            {
-                var v = wish * MathF.Max(speed, Run);
-                Vel.X = v.X; Vel.Z = v.Z;
-            }
-        }
+        float speed1 = VelocityHelper();
+
     }
 
     // Ground / slide / air movement
@@ -72,16 +79,19 @@ public partial class Player
             // i removed wall jump refund here
         }
         else Vel.Y -= Gravity * (thrusting ? ThrustGravity : 1) * dt;
+        float MaxFall = 120f;
+        Vel.Y = MathF.Max(Vel.Y, -MaxFall);
     }
 
     void ApplySoftCap(float speedBefore)
     {
-        float gain = Vel.Length() - speedBefore;
+        float gain = VelocityHelper() - speedBefore;
         if (gain > 0 && speedBefore > SoftCapStart)
         {
             float factor = MathF.Pow(0.5f, (speedBefore - SoftCapStart) / SoftCapHalfStep);
             Vel = Vector3.Normalize(Vel) * (speedBefore + gain * factor);
         }
+
     }
 
     void Jump(float power)

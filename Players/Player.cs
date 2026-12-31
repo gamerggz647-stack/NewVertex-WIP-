@@ -8,6 +8,9 @@ public class Hook
 
 public partial class Player
 {
+    private float VelocityHelper(){
+        return new Vector2(Vel.X, Vel.Y).Length();
+    }
     static readonly Vector3[] Normals = { Vector3.Right, Vector3.Left, Vector3.Backward, Vector3.Forward };
 
     public Vector3 Pos = Spawn, Vel, WallNormal;
@@ -17,9 +20,10 @@ public partial class Player
     public readonly Hook[] Hooks = { new(), new() };
     public Vector3 RenderPos;
     public bool Teleported;
+    public float jumpAmount = 3;
+    public float refillTimer, refillInterval;
 
     float coyote, buffer, wallTime, slideCooldown, landTimer, ledge;
-    float forwardTap, backwardTap, leftTap, rightTap;
     int airJumpsRemaining = AirJumpCapacity;
 
     public Vector3 Center => Pos + Vector3.Up * Height / 2;
@@ -29,6 +33,7 @@ public partial class Player
     bool Pressed(Keys key) => input.Pressed(key);
     int Axis(Keys plus, Keys minus) => (Down(plus) ? 1 : 0) - (Down(minus) ? 1 : 0);
 
+
     static BoundingBox Box(Vector3 p, float h) =>
         new(new(p.X - Radius, p.Y, p.Z - Radius), new(p.X + Radius, p.Y + h, p.Z + Radius));
 
@@ -37,7 +42,7 @@ public partial class Player
     {
         input = inp;
         if (Pressed(Keys.R) || Pos.Y < -20) Respawn();
-        float speedBefore = Vel.Length();
+        float speedBefore = VelocityHelper();
 
         var flat = new Vector3(look.X, 0, look.Z);
         if (flat.LengthSquared() > 0.0001f) flat.Normalize();
@@ -45,12 +50,6 @@ public partial class Player
         var right = Vector3.Cross(flat, Vector3.Up);
         var wish = flat * Axis(Keys.W, Keys.S) + right * Axis(Keys.D, Keys.A);
         if (wish != Vector3.Zero) wish.Normalize();
-
-        // check all four every frame so their timers keep ticking
-        int dashForward = DoubleTapped(Keys.W, ref forwardTap, dt) ? 1 : 0;
-        int dashBack = DoubleTapped(Keys.S, ref backwardTap, dt) ? 1 : 0;
-        int dashLeft = DoubleTapped(Keys.A, ref leftTap, dt) ? 1 : 0;
-        int dashRight = DoubleTapped(Keys.D, ref rightTap, dt) ? 1 : 0;
 
         bool hooked = Hooks[0].Attached || Hooks[1].Attached;
         bool gasOpen = hooked && Down(Keys.LeftShift);      // Shift on a hook = gas
@@ -73,7 +72,7 @@ public partial class Player
         Gas = MathHelper.Clamp(Gas + regen * dt, 0, GasMax);
         ApplySoftCap(speedBefore);
         Collide(w, dt);
-        HoldRopes(w);
+        HoldRopes(w, dt);
     }
 
     void Respawn()
@@ -82,13 +81,5 @@ public partial class Player
         airJumpsRemaining = AirJumpCapacity;
         Hooks[0].Active = Hooks[1].Active = false;
         coyote = buffer = wallTime = slideCooldown = landTimer = Impact = 0;
-    }
-
-    bool DoubleTapped(Keys key, ref float timer, float dt)
-    {
-        timer = MathF.Max(0, timer - dt);
-        if (!Pressed(key)) return false;
-        bool doubleTap = timer > 0;    // a third tap starts over
-        return doubleTap;
     }
 }

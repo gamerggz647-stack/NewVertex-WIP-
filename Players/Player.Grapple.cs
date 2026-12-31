@@ -22,6 +22,7 @@ public partial class Player
     // Returns true while gas is pushing.
     bool UpdateGrapple(Vector3 dir, bool gasOpen, float dt)
     {
+
         var towardAnchors = Vector3.Zero;
         foreach (var h in Hooks)
         {
@@ -29,6 +30,16 @@ public partial class Player
             var d = h.Anchor - Center;
             if (h.Travel < 1) FlyHook(h, d.Length(), dt);
             else if (d.LengthSquared() > 4) towardAnchors += Vector3.Normalize(d);
+        }
+        if (WallNormal != Vector3.Zero){
+            float into = Vector3.Dot(dir, WallNormal);
+            if (into < 0)
+            {
+                dir = dir - (WallNormal * into);
+            }
+            if (into <= 0){
+                dir = Vector3.Zero;
+            }
         }
 
         // Shift with no direction reels you in
@@ -85,8 +96,13 @@ public partial class Player
     }
 
     // Straight per-frame steps drift outside the circle, so slide back after moving.
-    void HoldRopes(World w)
+    void HoldRopes(World w, float dt)
     {
+        float fall = -Vel.Y;
+        float time = 4f;
+        dt = time;
+        int steps = 1 + (int)(Vel.Length() * dt / .25f);
+        ledge = float.MinValue;
         foreach (var h in Hooks)
         {
             if (!h.Attached) continue;
@@ -96,5 +112,6 @@ public partial class Player
             var back = d / dist * (dist - h.Length);
             Move(w, 0, back.X, false); Move(w, 2, back.Z, false); Move(w, 1, back.Y, false);
         }
+
     }
 }

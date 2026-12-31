@@ -13,11 +13,13 @@ public class CameraRig
     float eye = 1.65f, bob, bobAmount, roll, dip, dipVel, shake, time;
     Vector3 pivot;
 
+
     public Vector3 Look => new(
         -MathF.Sin(Yaw) * MathF.Cos(Pitch),
         MathF.Sin(Pitch),
         -MathF.Cos(Yaw) * MathF.Cos(Pitch)
     );
+
 
     public Vector3 Right => new(
         MathF.Cos(Yaw), 0, -MathF.Sin(Yaw)

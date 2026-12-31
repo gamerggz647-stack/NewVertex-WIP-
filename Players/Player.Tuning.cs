@@ -2,7 +2,7 @@
 public partial class Player
 {
     // body
-    const float Radius = .4f, Skin = .0005f, Gravity = 28;
+    const float Radius = .4f, Skin = .0005f, Gravity = 30;
     const float StepHeight = 1.1f;          // ledges this low are walked up
 
     // ground

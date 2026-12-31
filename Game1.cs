@@ -22,8 +22,8 @@ public class Game1 : Game
     double lag, clock, statsTime, statusTime;
     Vector3 previous;
     string status = "", stats = "";
-    SpriteFont Font;
     SpriteBatch Sprite;
+
 
     public Game1()
     {
@@ -52,15 +52,16 @@ public class Game1 : Game
         renderer = new(GraphicsDevice, world, settings);
         hud = new(GraphicsDevice);
         audio = new();
+        cam.Update(player, world, .01f);
         player.Sound = audio.Play;
         previous = player.RenderPos = player.Pos;
-        cam.Update(player, world, .01f);
         Sprite = new SpriteBatch(GraphicsDevice);
         // optional shortcuts: --host, --join, --join 192.168.1.10
         var args = Environment.GetCommandLineArgs();
         int join = Array.IndexOf(args, "--join");
         if (args.Contains("--host")) lan.Host();
         else if (join >= 0) lan.Join(join + 1 < args.Length ? args[join + 1] : null);
+
 
     }
 
@@ -111,6 +112,8 @@ public class Game1 : Game
                 if (player.Teleported) { player.Teleported = false; previous = player.Pos; }
                 lag -= Step;
             }
+            Vector3 cameraFlatForward = new Vector3(cam.Look.X, 0f, cam.Look.Y);
+
             // blend the last two physics states so motion is smooth at any refresh rate
             player.RenderPos = Vector3.Lerp(previous, player.Pos, (float)(lag / Step));
             cam.Update(player, world, (float)Math.Min(dt, 1.0 / 30));
@@ -136,9 +139,15 @@ public class Game1 : Game
 
     PlayerState MyState() => new()
     {
-        Pos = player.RenderPos, Vel = player.Vel, Yaw = cam.FaceYaw, Height = player.Height, Sliding = player.Sliding,
-        Left = State(player.Hooks[0]), Right = State(player.Hooks[1]),
+        Pos = player.RenderPos,
+        Vel = player.Vel,
+        Yaw = cam.FaceYaw,
+        Height = player.Height,
+        Sliding = player.Sliding,
+        Left = State(player.Hooks[0]),
+        Right = State(player.Hooks[1]),
     };
+
 
     static HookState State(Hook h) => new() { Active = h.Active, Anchor = h.Anchor, Travel = h.Travel };
 
